@@ -90,6 +90,18 @@ h3:first-child{margin-top:0}
 .award .meta{font-size:13.5px;color:var(--muted);margin:0}
 .award a{font-size:13px;color:var(--muted);text-decoration:none;display:inline-block;margin-top:12px;border-bottom:1px solid var(--line)}
 .award a:hover{color:var(--ink);border-color:var(--ink)}
+/* projects */
+.projects{display:grid;gap:14px}
+.proj{padding:22px;border-radius:14px;border:1px solid var(--line)}
+.proj .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.proj .ttl{font-weight:600;font-size:16px;margin:0}
+.proj .when{font-size:13px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+.proj .one{font-size:13.5px;color:var(--accent);margin:2px 0 10px;font-weight:500}
+.proj .desc{color:var(--muted);font-size:14px;margin:0 0 14px}
+.proj .chips span{font-size:12px;padding:3px 10px}
+.proj .plinks{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.proj .plinks a{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+.proj .plinks a:hover{color:var(--ink);border-color:var(--ink)}
 
 /* rows */
 .rows{list-style:none;margin:0;padding:0}
@@ -207,6 +219,32 @@ const SKILLS = {
   "분야": ["Web", "Reversing", "Pwnable", "Forensics", "Cryptography", "Network Security"],
   "도구": ["Ghidra", "IDA Pro", "pwntools", "Burp Suite", "Wireshark", "CyberChef", "Python"]
 };
+
+// 개발 프로젝트: 직접 만든 앱과 서비스. links 는 비워도 됩니다.
+const PROJECTS = [
+  {
+    name: "DaiARY",
+    oneLine: "말하면 일기가 되는 AI 일기장 앱",
+    period: "2026 · 베타 운영 중",
+    desc: "AI 친구와 오늘 하루를 채팅이나 음성 통화로 이야기하면, 대화 속 내 말을 골라 내 말투 그대로 일기로 정리해 줍니다. 미래의 나에게 편지 쓰기, 1년 전 오늘 일기 다시 보기, 감정 달력 기능이 있습니다. 기획부터 디자인, 개발, 개인정보 처리방침 작성과 스토어 출시 준비까지 혼자 진행하고 있습니다.",
+    stack: ["Expo (React Native)", "TypeScript", "Supabase", "OpenAI Realtime API", "Node.js · Express", "Vercel"],
+    links: [
+      { label: "웹 베타 써보기", url: "https://daiary-web.vercel.app" },
+      { label: "개인정보 처리방침·약관", url: "https://github.com/jinhan04/DaiARY-legal" }
+    ]
+  },
+  {
+    name: "뻥카비",
+    oneLine: "친구들과 실시간으로 즐기는 온라인 심리 카드 게임",
+    period: "2025 ~ 2026",
+    desc: "직접 만든 규칙의 트럼프 카드 게임을 웹으로 옮겼습니다. 최대 6명이 같은 방에 들어와 5라운드 동안 점수를 겨루고, 게임 중에 채팅도 할 수 있습니다. 카카오 로그인, 코인과 티어, 전적 기록 기능을 넣었습니다.",
+    stack: ["Next.js", "TypeScript", "Socket.IO (실시간 통신)", "Express", "Prisma", "PostgreSQL", "Vercel"],
+    links: [
+      { label: "게임 해보기", url: "https://bbungkabi-vercel.vercel.app" },
+      { label: "GitHub", url: "https://github.com/jinhan04/bbungkabi_vercel" }
+    ]
+  }
+];
 
 // 대회: 비어 있으면 '대회' 메뉴가 자동으로 숨겨집니다.
 // 예) { year: 2026, name: "OOO CTF 2026", team: "Solo", rank: "12위", total: "300팀" }
@@ -410,6 +448,14 @@ if (AWARDS.length) addSection("awards", "수상", "수상", AWARDS.map(a => el("
   el("p", { className: "meta", textContent: a.authors }),
   a.url ? el("a", { href: a.url, target: "_blank", rel: "noopener", textContent: "수상 목록 보기" }) : null
 )));
+
+if (PROJECTS.length) addSection("projects", "개발 프로젝트", "프로젝트", el("div", { className: "projects" }, PROJECTS.map(p => el("div", { className: "proj" },
+  el("div", { className: "top" }, el("p", { className: "ttl", textContent: p.name }), el("span", { className: "when", textContent: p.period || "" })),
+  el("p", { className: "one", textContent: p.oneLine }),
+  el("p", { className: "desc", textContent: p.desc }),
+  el("div", { className: "chips" }, p.stack.map(s => el("span", { textContent: s }))),
+  (p.links && p.links.length) ? el("div", { className: "plinks" }, p.links.map(l => el("a", { href: l.url, target: "_blank", rel: "noopener", textContent: l.label + " ↗" }))) : null
+))));
 
 addSection("background", "경력과 활동", "경력", BACKGROUND.map(g => [
   el("h3", { textContent: g.group }),
