@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>jinhan</title>
+<meta name="description" content="jinhan — 보안을 공부하고 기록합니다">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --soft:#F7F8FA; --ink:#1A1D23; --muted:#6B717C; --faint:#A1A6AF; --line:#ECEEF1; --accent:#3550E0; --gold:#B7861A;
+  --web:#3550E0; --rev:#8A55D6; --pwn:#D6455C; --forensics:#1C9A78; --crypto:#C08414; --network:#0E8FB8;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1115; --soft:#16191F; --ink:#E8EAEE; --muted:#9097A3; --faint:#5E6470; --line:#22262E; --accent:#8FA2FF; --gold:#E3BB5C;
+    --web:#8FA2FF; --rev:#B99BF2; --pwn:#F2909F; --forensics:#6ED3B2; --crypto:#E5BA5E; --network:#6CCBEA;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1115; --soft:#16191F; --ink:#E8EAEE; --muted:#9097A3; --faint:#5E6470; --line:#22262E; --accent:#8FA2FF; --gold:#E3BB5C;
+  --web:#8FA2FF; --rev:#B99BF2; --pwn:#F2909F; --forensics:#6ED3B2; --crypto:#E5BA5E; --network:#6CCBEA;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Geist","IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.scrolled{border-bottom-color:var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-decoration:none}
+.mark{width:26px;height:26px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"Geist Mono",monospace;font-size:11px;font-weight:500}
+.right{display:flex;align-items:center;gap:2px}
+nav{display:flex;gap:2px}
+nav a{text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:6px}
+nav a:hover{color:var(--ink)}
+.theme{width:34px;height:34px;border:0;background:transparent;color:var(--muted);border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.theme:hover{color:var(--ink);background:var(--soft)}
+.theme svg{width:17px;height:17px}
+
+/* hero */
+.hero{padding:96px 0 0}
+.hero h1{font-weight:600;font-size:clamp(48px,11vw,76px);line-height:1;letter-spacing:-0.05em;margin:0 0 22px}
+.hero .role{font-size:17px;font-weight:500;margin:0 0 6px;letter-spacing:-0.01em}
+.hero .intro{color:var(--muted);margin:0 0 28px;max-width:31em}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 13px;border-radius:8px;background:var(--soft);color:var(--ink);transition:background .15s}
+.links a:hover{background:var(--line)}
+.links svg{width:15px;height:15px}
+.now{margin-top:44px;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13.5px;color:var(--muted)}
+.now span{display:inline-flex;align-items:center;gap:8px}
+.now span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--forensics);box-shadow:0 0 0 3px color-mix(in srgb,var(--forensics) 22%,transparent)}
+
+/* record grid */
+.record{margin-top:56px;padding:22px 22px 18px;border-radius:14px;background:var(--soft)}
+.record-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.record-top p{margin:0;font-size:13px;color:var(--muted)}
+.record-top b{font-size:26px;font-weight:600;color:var(--ink);letter-spacing:-0.03em;margin-right:6px;font-variant-numeric:tabular-nums}
+.cells{display:flex;flex-wrap:wrap;gap:5px}
+.cells a{width:16px;height:16px;border-radius:4px;display:block;transition:transform .15s}
+.cells a:hover{transform:scale(1.3)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--c)}
+
+/* sections: label left, content right */
+section{display:grid;grid-template-columns:150px 1fr;gap:0 32px;padding:80px 0 0}
+section>h2{font-weight:500;font-size:13px;color:var(--faint);margin:2px 0 0;letter-spacing:0}
+@media (max-width:720px){section{grid-template-columns:1fr;padding-top:64px}section>h2{margin:0 0 16px}}
+h3{font-size:13px;font-weight:500;color:var(--faint);margin:28px 0 2px}
+h3:first-child{margin-top:0}
+
+/* award */
+.award{position:relative;padding:22px;border-radius:14px;border:1px solid var(--line)}
+.award .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--gold);margin-bottom:10px}
+.award .tag svg{width:14px;height:14px}
+.award .ttl{font-size:17px;font-weight:600;letter-spacing:-0.01em;line-height:1.5;margin:0 0 6px}
+.award .meta{font-size:13.5px;color:var(--muted);margin:0}
+.award a{font-size:13px;color:var(--muted);text-decoration:none;display:inline-block;margin-top:12px;border-bottom:1px solid var(--line)}
+.award a:hover{color:var(--ink);border-color:var(--ink)}
+
+/* rows */
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:9px 0}
+.rows .name{font-weight:500}
+.rows .detail{grid-column:1;color:var(--muted);font-size:14px}
+.rows .period{grid-column:2;grid-row:1;color:var(--faint);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* skills */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+
+/* ctf table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:440px}
+th,td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--faint);font-size:12px}
+td+td,th+th{padding-left:16px}
+td.rank{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* notes */
+.filters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.filters button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.filters button:hover{color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:500}
+.note{border-bottom:1px solid var(--line)}
+.note summary{list-style:none;cursor:pointer;padding:16px 0;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}
+.note summary::-webkit-details-marker{display:none}
+.note .cat{grid-column:1/3;font-size:12px;font-weight:500;color:var(--c)}
+.note .t{font-weight:500;transition:color .15s}
+.note summary:hover .t{color:var(--accent)}
+.note .d{color:var(--faint);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note .s{grid-column:1/3;color:var(--muted);font-size:14px}
+.note .body{padding:0 0 22px}
+.note h4{font-size:13.5px;font-weight:600;margin:16px 0 4px}
+.note p{margin:0 0 6px}
+pre{background:var(--soft);border-radius:10px;padding:14px 16px;overflow-x:auto;font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.7;margin:8px 0}
+
+footer{padding:112px 0 48px;color:var(--faint);font-size:12.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark">JH</span><span id="brand"></span></a>
+    <div class="right">
+      <nav aria-label="페이지 메뉴" id="nav"></nav>
+      <button class="theme" id="themeBtn" type="button" aria-label="밝기 모드 바꾸기"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <h1 id="name"></h1>
+    <p class="role" id="role"></p>
+    <p class="intro" id="intro"></p>
+    <div class="links" id="links"></div>
+    <div class="now" id="now"></div>
+    <div class="record" aria-label="분야별 공부 기록">
+      <div class="record-top"><p><b id="count">0</b>개의 공부 기록</p></div>
+      <div class="cells" id="cells"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+  <div id="sections"></div>
+</main>
+
+<footer><div class="wrap"><span id="copy"></span><a href="#top" style="text-decoration:none">맨 위로</a></div></footer>
+
+<script>
+/* =========================================================
+   ✏️ 여기 아래 내용만 고치면 사이트가 바뀝니다
+   ========================================================= */
+
+const PROFILE = {
+  name: "jinhan",
+  role: "보안을 공부하고 기록합니다",
+  intro: "암호 분석 연구로 학회 우수논문상을 받았고, 지금은 군에서 보안관제 업무를 하며 웹 해킹, 리버싱, 포너블을 공부하고 있습니다. 이해한 것을 쉬운 말로 정리하는 걸 좋아합니다.",
+  github: "jinhan04",
+  links: [
+    { label: "Dreamhack", url: "https://dreamhack.io/" },
+    { label: "Mail",      url: "mailto:you@example.com" }
+  ],
+  now: ["정보보안기사 필기 준비 중", "Dreamhack 워게임 풀이 중"]
+};
+
+const AWARDS = [
+  {
+    prize: "국가보안기술연구소 우수논문상",
+    title: "블록암호 MGFN의 전체 라운드에 대한 선형 공격",
+    venue: "2024 한국정보보호학회 하계학술대회 (CISC-S'24)",
+    date: "2024.06",
+    authors: "김남일, 임진한, 전용진, 백승준, 김종성 (국민대학교)",
+    url: "https://www.manuscriptlink.com/society/kiisc/conference/ciscs2024/bestPaper"
+  }
+];
+
+const BACKGROUND = [
+  { group: "군 복무", items: [
+    { name: "사이버 보안관제", detail: "보안관제 업무 수행", period: "복무 중" }
+  ]},
+  { group: "학습", items: [
+    { name: "Dreamhack", detail: "웹 해킹, 포너블, 리버싱 워게임", period: "" },
+    { name: "PortSwigger Web Security Academy", detail: "웹 취약점 원리 학습", period: "" }
+  ]},
+  { group: "자격증", items: [
+    { name: "정보보안기사", detail: "필기 준비 중", period: "" }
+  ]}
+];
+
+const SKILLS = {
+  "분야": ["Web", "Reversing", "Pwnable", "Forensics", "Cryptography", "Network Security"],
+  "도구": ["Ghidra", "IDA Pro", "pwntools", "Burp Suite", "Wireshark", "CyberChef", "Python"]
+};
+
+// 대회: 비어 있으면 '대회' 메뉴가 자동으로 숨겨집니다.
+// 예) { year: 2026, name: "OOO CTF 2026", team: "Solo", rank: "12위", total: "300팀" }
+const CTFS = [];
+
+// 공부 기록: category 는 web, pwn, rev, forensics, crypto, network 중 하나
+const NOTES = [
+  // ===== 2026.12.05 Dreamhack 웹 워게임 =====
+  { category: "web", date: "2026.12", title: "Path Traversal: 업로드는 막고 읽기는 안 막았다",
+    summary: "Dreamhack file-download-1, 검사가 한쪽에만 있으면 생기는 구멍",
+    sections: [
+      { h: "원리", p: "파일 업로드 기능은 파일 이름에 '..'이 있는지 검사했지만, 파일을 읽어 주는 /read?name= 은 검사하지 않았습니다. '../'는 '한 칸 위 폴더'라는 뜻이라, 업로드 폴더 밖에 있는 서버 파일까지 읽을 수 있었습니다.",
+        code: "/read?name=../flag.py   # 업로드 폴더 밖의 파일을 읽음" },
+      { h: "막는 법", p: "같은 입력을 받는 모든 기능에 같은 검사를 넣습니다. 경로를 합친 뒤 실제 경로가 허용된 폴더 안에 있는지 확인하는 것이 가장 확실합니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "SQL Injection으로 비밀번호 검사 건너뛰기",
+    summary: "Dreamhack simple_sqli, f-string으로 만든 로그인 쿼리",
+    sections: [
+      { h: "원리", p: "로그인 쿼리를 f-string으로 이어 붙여 만들었습니다. 아이디에 admin\"-- 를 넣으면 따옴표가 문자열을 닫고, -- 뒤는 주석이 되어 비밀번호 검사가 통째로 사라집니다.",
+        code: "SELECT * FROM users WHERE userid=\"admin\"-- \" AND userpassword=\"...\"\n#                                  └ 여기부터 주석 처리됨" },
+      { h: "막는 법", p: "Prepared Statement로 쿼리 틀과 값을 분리하면 입력은 언제나 값으로만 처리됩니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "CSRF: 관리자 봇이 대신 요청하게 만들기",
+    summary: "Dreamhack csrf-1, 필터가 놓친 img 태그",
+    sections: [
+      { h: "원리", p: "/admin/notice_flag 는 서버 자신(127.0.0.1)의 요청만 받습니다. 그런데 /vuln 페이지는 script, on, frame 같은 단어만 막고 img 태그는 막지 않았습니다. img의 src를 관리자 주소로 적어 /flag 로 제출하면, 그 페이지를 여는 관리자 봇의 브라우저가 대신 요청을 보내고 결과가 /memo 에 남습니다.",
+        code: "<img src=\"/admin/notice_flag?userid=admin\">" },
+      { h: "막는 법", p: "상태를 바꾸는 요청은 GET이 아닌 POST로 받고 CSRF 토큰을 확인합니다. 단어 몇 개를 막는 블랙리스트 필터는 쉽게 빠져나갈 수 있습니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "Command Injection: 따옴표 하나로 명령 추가",
+    summary: "Dreamhack command-injection-1, 셸에서 실행되는 ping",
+    sections: [
+      { h: "원리", p: "서버가 ping -c 3 \"{host}\" 를 /bin/sh 로 실행합니다. 입력에 따옴표와 세미콜론을 넣으면 ping 뒤에 다른 명령을 이어 붙일 수 있습니다. 브라우저의 입력 형식 검사(HTML pattern)는 개발자 도구로 지우면 그만이었습니다.",
+        code: "8.8.8.8\"; cat \"flag.py\n# 실행: ping -c 3 \"8.8.8.8\"; cat \"flag.py\"" },
+      { h: "막는 법", p: "셸을 거치지 않고 인자를 목록으로 넘기며(subprocess.run([...])), 서버에서 IP 형식을 다시 검사합니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "Path Traversal로 내부 전용 API 부르기",
+    summary: "서버가 대신 보내는 요청의 경로를 조작하기",
+    sections: [
+      { h: "원리", p: "/get_info 는 서버가 내부에서 /api/user/{userid} 로 요청을 보냅니다. userid에 ../flag 를 넣으면 경로가 /api/flag 로 바뀌어, 밖에서는 못 부르는 내부 전용 API에 닿습니다. 브라우저의 자바스크립트가 입력을 바꿔 버렸지만, JS를 끄거나 콘솔에서 fetch로 직접 보내면 우회됩니다.",
+        code: "/api/user/../flag  →  /api/flag" },
+      { h: "막는 법", p: "내부 API도 접근 권한을 따로 확인하고, 경로에 넣을 값은 서버에서 허용된 문자만 받습니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "한 글자씩 맞추는 무차별 대입",
+    summary: "정답 앞부분이 맞으면 알려 주는 서버의 실수",
+    sections: [
+      { h: "원리", p: "서버가 입력의 앞부분이 맞으면 Good을 돌려줬습니다. 그래서 4글자 코드를 통째로 맞힐 필요 없이 한 글자씩 맞추면 됩니다. 36의 4제곱(약 168만 번) 대신 36 × 4 = 144번이면 충분했고, 이어서 100~200 사이 비밀번호는 Python 스크립트로 모두 시도했습니다.",
+        code: "for pos in range(4):\n    for c in charset:\n        if try_code(found + c) == \"Good\":\n            found += c; break" },
+      { h: "막는 법", p: "정답은 전체가 맞을 때만 성공을 알려 주고, 시도 횟수를 제한합니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "MongoDB ObjectId는 예측할 수 있다",
+    summary: "Dreamhack mongoboard, 숨긴 글의 id를 계산으로 찾기",
+    sections: [
+      { h: "원리", p: "ObjectId는 무작위 값이 아니라 '생성 시각 + 기계 값 + 1씩 오르는 카운터'로 만들어집니다. 화면에서 숨긴 FLAG 글의 앞뒤 글 id를 보고 사이 값을 계산한 뒤, 화면이 아닌 API(/api/board/<id>)로 바로 요청해 읽었습니다.",
+        code: "ObjectId = [시각 4바이트][기계 값 5바이트][카운터 3바이트]" },
+      { h: "배운 점", p: "화면에서 숨기는 것은 보안이 아닙니다. 권한 확인은 API 서버에서 해야 하고, id를 안다고 읽을 수 있어서는 안 됩니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "오늘의 정리: 브라우저 쪽 검사는 믿지 않는다",
+    summary: "2026.12.05 웹 워게임 7문제를 풀고 공통으로 배운 것",
+    sections: [
+      { h: "정리", p: "오늘 푼 문제 대부분은 검사가 브라우저에만 있거나, 한 기능에만 있거나, 몇 단어만 막는 방식이었습니다. 사용자는 브라우저를 마음대로 고칠 수 있으므로 모든 입력 검사와 권한 확인은 서버에서 다시 해야 합니다." }
+    ]},
+  { category: "web", date: "2026.05", title: "SSTI는 어떻게 생기고 어떻게 막을까",
+    summary: "사용자 입력이 템플릿 엔진에서 코드로 해석되는 문제",
+    sections: [
+      { h: "원리", p: "Jinja2 같은 템플릿 엔진은 {{ }} 안의 내용을 계산합니다. 사용자 입력을 템플릿 문자열에 그대로 이어 붙이면, 입력이 데이터가 아니라 템플릿 코드로 실행됩니다." },
+      { h: "막는 법", p: "입력은 템플릿에 변수로 넘기고, 템플릿 문자열 자체를 사용자 입력으로 만들지 않습니다.",
+        code: "# 위험: 입력이 템플릿의 일부가 됨\nrender_template_string(f\"안녕 {name}\")\n\n# 안전: 입력은 값으로만 전달\nrender_template_string(\"안녕 {{ name }}\", name=name)" }
+    ]},
+  { category: "web", date: "2026.05", title: "JWT 서명 검증을 제대로 하는 법",
+    summary: "토큰 헤더의 alg 값을 그대로 믿으면 생기는 문제",
+    sections: [
+      { h: "원리", p: "JWT는 헤더에 서명 알고리즘을 적어 둡니다. 서버가 이 값을 그대로 믿으면 서명이 없는 토큰(alg: none)도 통과시킬 수 있습니다. 약한 비밀키도 같은 결과를 냅니다." },
+      { h: "막는 법", p: "서버에서 허용할 알고리즘을 고정하고, 충분히 긴 비밀키를 씁니다.",
+        code: "jwt.decode(token, SECRET, algorithms=[\"HS256\"])" }
+    ]},
+  { category: "web", date: "2026.05", title: "PHP 느슨한 비교(==)의 함정",
+    summary: "0e로 시작하는 해시 문자열이 숫자 0으로 바뀌는 이유",
+    sections: [
+      { h: "원리", p: "PHP의 == 는 양쪽이 숫자처럼 보이면 숫자로 바꿔 비교합니다. \"0e\" 뒤에 숫자만 오는 문자열은 지수 표기(0 × 10ⁿ)로 해석되어 모두 0이 됩니다." },
+      { h: "막는 법", p: "타입까지 비교하는 === 를 쓰고, 해시 비교에는 hash_equals() 를 씁니다.",
+        code: "var_dump(\"0e1234\" == \"0e5678\");   // true\nvar_dump(\"0e1234\" === \"0e5678\");  // false\nhash_equals($known, $input);" }
+    ]},
+  { category: "web", date: "2026.05", title: "SQL Injection과 Prepared Statement",
+    summary: "입력이 쿼리 구조를 바꾸지 못하게 하는 방법",
+    sections: [
+      { h: "원리", p: "입력값을 문자열로 이어 붙여 쿼리를 만들면, 따옴표 하나로 쿼리의 구조 자체가 바뀔 수 있습니다." },
+      { h: "막는 법", p: "쿼리 틀과 값을 따로 보내는 Prepared Statement를 쓰면, 입력은 언제나 값으로만 처리됩니다.",
+        code: "cur.execute(\"SELECT * FROM users WHERE id = %s\", (user_id,))" }
+    ]},
+  { category: "pwn", date: "2026.05", title: "saved RBP는 왜 항상 8바이트일까",
+    summary: "x86_64 스택 프레임 구조 이해하기",
+    sections: [
+      { h: "정리", p: "함수가 시작되면 이전 함수의 RBP를 스택에 저장합니다. x86_64에서 레지스터 하나는 64비트, 곧 8바이트이므로 saved RBP도 항상 8바이트입니다. 그래서 지역 버퍼 바로 위에 8바이트, 그 위에 리턴 주소가 놓입니다.",
+        code: "[ 지역 버퍼 ]  ← 낮은 주소\n[ saved RBP ]  8바이트\n[ 리턴 주소 ]  8바이트  ← 높은 주소" }
+    ]},
+  { category: "pwn", date: "2026.05", title: "스택 16바이트 정렬 규칙",
+    summary: "System V ABI가 함수 호출 시 요구하는 정렬",
+    sections: [
+      { h: "정리", p: "x86_64 리눅스 규약에서는 함수를 call 하기 직전 RSP가 16의 배수여야 합니다. movaps 같은 SSE 명령은 정렬이 어긋나면 바로 크래시를 냅니다. 디버깅할 때 이유 없이 libc 안에서 죽는다면 정렬부터 확인합니다." }
+    ]},
+  { category: "pwn", date: "2026.09", title: "메모리 보호기법 한눈에",
+    summary: "Canary, NX, PIE, RELRO, FORTIFY가 각각 막는 것",
+    sections: [
+      { h: "정리", p: "각 보호기법은 공격의 서로 다른 단계를 막습니다. 하나만으로는 부족하고 함께 켜야 효과가 큽니다.",
+        code: "Canary   리턴 주소 앞에 비밀값을 두고 변조 감지\nNX       스택, 힙 영역에서 코드 실행 금지\nPIE      실행 파일 주소를 매번 무작위로\nRELRO    GOT 같은 주소 테이블을 읽기 전용으로\nFORTIFY  위험한 함수 호출을 컴파일 때 안전한 버전으로" }
+    ]},
+  { category: "rev", date: "2026.05", title: "디버거 탐지: PEB의 NtGlobalFlag",
+    summary: "프로그램이 디버거 아래에서 실행 중인지 아는 방법",
+    sections: [
+      { h: "정리", p: "Windows에서 디버거로 프로세스를 시작하면 힙 디버깅 플래그가 켜지면서 PEB의 NtGlobalFlag 값이 0x70이 됩니다(64비트에서 PEB+0xBC). 분석할 때 프로그램이 이상하게 다르게 동작하면 이런 검사가 있는지 먼저 찾아봅니다." }
+    ]},
+  { category: "forensics", date: "2026.05", title: "파일 시그니처로 손상된 파일 살리기",
+    summary: "확장자가 아니라 첫 바이트가 파일 종류를 말해 준다",
+    sections: [
+      { h: "정리", p: "파일 맨 앞 몇 바이트(매직 넘버)로 실제 형식을 알 수 있습니다. 헤더만 깨진 파일은 이 값을 고쳐 다시 열 수 있습니다. DOCX, XLSX, JAR는 모두 ZIP 기반이라 ZIP 시그니처를 가집니다.",
+        code: "PNG   89 50 4E 47\nJPEG  FF D8 FF\nZIP   50 4B 03 04\nPDF   25 50 44 46\nELF   7F 45 4C 46" }
+    ]},
+  { category: "crypto", date: "2026.11", title: "Schnorr 서명 한눈에",
+    summary: "이산대수 기반, 짧고 빠른 전자서명",
+    sections: [
+      { h: "정리", p: "Schnorr 서명은 이산대수 문제의 어려움에 기댑니다. 원래는 도전과 응답을 주고받는 신원 확인 절차인데, 상대가 내는 도전값을 해시로 대신해 혼자서 만들 수 있는 서명이 됐습니다.",
+        code: "소인수분해 기반  RSA\n이산대수 기반    DH, ElGamal, DSA, Schnorr, KCDSA\n타원곡선 기반    ECDSA, EC-KCDSA" }
+    ]},
+  { category: "crypto", date: "2026.11", title: "인증서 폐기 확인: CRL과 OCSP",
+    summary: "만료 전에 무효가 된 인증서를 어떻게 알아낼까",
+    sections: [
+      { h: "정리", p: "CRL은 폐기된 인증서 번호 목록을 주기적으로 배포하는 방식이라 시차가 있고 목록이 무겁습니다. OCSP는 인증서 하나의 상태를 실시간으로 물어보는 방식이라 최신이지만 매번 서버에 물어봐야 합니다." }
+    ]},
+  { category: "network", date: "2026.09", title: "SYN Flooding과 SYN Cookie",
+    summary: "연결을 끝맺지 않아 서버 자원을 묶어 두는 공격과 그 방어",
+    sections: [
+      { h: "정리", p: "3-way handshake에서 SYN만 대량으로 보내고 마지막 ACK를 보내지 않으면, 서버는 반쯤 열린 연결을 기다리느라 대기열이 가득 찹니다. SYN Cookie는 연결 정보를 서버 메모리 대신 응답의 시퀀스 번호에 담아 두어, 대기열 없이도 정상 연결을 검증합니다." }
+    ]}
+];
+
+/* =========================================================
+   ⛔ 아래는 화면을 그리는 코드라 고칠 필요가 없습니다
+   ========================================================= */
+const CATS = { web:"Web", pwn:"Pwnable", rev:"Reversing", forensics:"Forensics", crypto:"Crypto", network:"Network" };
+const ICON = {
+  github:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  award:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>'
+};
+const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); Object.assign(n, props); kids.flat().forEach(k => k != null && n.append(k)); return n; };
+const svg = name => { const s = document.createElement("span"); s.innerHTML = ICON[name]; s.style.display = "contents"; return s; };
+
+// 테마
+const root = document.documentElement;
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+const themeBtn = document.getElementById("themeBtn");
+const paintTheme = () => { themeBtn.innerHTML = isDark() ? ICON.sun : ICON.moon; };
+themeBtn.onclick = () => { root.dataset.theme = isDark() ? "light" : "dark"; try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {} paintTheme(); };
+paintTheme();
+const hdr = document.getElementById("hdr");
+addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+// 소개
+document.getElementById("name").textContent = PROFILE.name;
+document.getElementById("brand").textContent = PROFILE.name;
+document.getElementById("role").textContent = PROFILE.role;
+document.getElementById("intro").textContent = PROFILE.intro;
+document.getElementById("copy").textContent = "© " + new Date().getFullYear() + " " + PROFILE.name;
+const linkItems = [];
+if (PROFILE.github) linkItems.push(el("a", { href: "https://github.com/" + PROFILE.github, target: "_blank", rel: "noopener" }, svg("github"), "GitHub"));
+PROFILE.links.forEach(l => linkItems.push(el("a", { href: l.url, target: "_blank", rel: "noopener" }, svg(l.url.startsWith("mailto:") ? "mail" : "link"), l.label)));
+document.getElementById("links").append(...linkItems);
+document.getElementById("now").append(...PROFILE.now.map(t => el("span", { textContent: t })));
+
+// 기록 그리드
+const noteId = i => "note-" + i;
+document.getElementById("count").textContent = NOTES.length;
+document.getElementById("cells").append(...NOTES.map((n, i) => {
+  const a = el("a", { href: "#" + noteId(i), title: n.title });
+  a.style.background = `var(--${n.category})`;
+  a.addEventListener("click", () => { current = "all"; renderNotes(); const d = document.getElementById(noteId(i)); if (d) d.open = true; });
+  return a;
+}));
+const counts = {}; NOTES.forEach(n => counts[n.category] = (counts[n.category] || 0) + 1);
+document.getElementById("legend").append(...Object.keys(CATS).filter(c => counts[c]).map(c => {
+  const s = el("span", { textContent: `${CATS[c]} ${counts[c]}` }); s.style.setProperty("--c", `var(--${c})`); return s;
+}));
+
+// 섹션 만들기
+const sections = document.getElementById("sections");
+const nav = document.getElementById("nav");
+function addSection(id, label, navLabel, ...content) {
+  sections.append(el("section", { id }, el("h2", { textContent: label }), el("div", {}, ...content)));
+  nav.append(el("a", { href: "#" + id, textContent: navLabel }));
+}
+
+if (AWARDS.length) addSection("awards", "수상", "수상", AWARDS.map(a => el("div", { className: "award" },
+  el("div", { className: "tag" }, svg("award"), a.prize),
+  el("p", { className: "ttl", textContent: a.title }),
+  el("p", { className: "meta", textContent: `${a.venue}, ${a.date}` }),
+  el("p", { className: "meta", textContent: a.authors }),
+  a.url ? el("a", { href: a.url, target: "_blank", rel: "noopener", textContent: "수상 목록 보기" }) : null
+)));
+
+addSection("background", "경력과 활동", "경력", BACKGROUND.map(g => [
+  el("h3", { textContent: g.group }),
+  el("ul", { className: "rows" }, g.items.map(it => el("li", {},
+    el("span", { className: "name", textContent: it.name }),
+    el("span", { className: "period", textContent: it.period || "" }),
+    el("span", { className: "detail", textContent: it.detail || "" })
+  )))
+]).flat());
+
+addSection("skills", "관심 분야와 도구", "기술", Object.entries(SKILLS).map(([k, v]) => [
+  el("h3", { textContent: k }), el("div", { className: "chips" }, v.map(s => el("span", { textContent: s })))
+]).flat());
+
+if (CTFS.length) addSection("ctf", "대회 기록", "대회", el("div", { className: "table-wrap" }, el("table", {},
+  el("thead", {}, el("tr", {}, ["대회", "팀", "순위", "참가"].map(t => el("th", { textContent: t })))),
+  el("tbody", {}, [...CTFS].sort((a, b) => b.year - a.year).map(c => el("tr", {},
+    el("td", { textContent: c.name }), el("td", { textContent: c.team }),
+    el("td", { className: "rank", textContent: c.rank }), el("td", { textContent: c.total || "" }))))
+)));
+
+const filters = el("div", { className: "filters", role: "group", ariaLabel: "분야로 거르기" });
+const noteList = el("div");
+addSection("notes", "공부 기록", "기록", filters, noteList);
+
+let current = "all";
+function renderFilters() {
+  filters.replaceChildren(...[["all", "전체"], ...Object.keys(CATS).filter(c => counts[c]).map(c => [c, CATS[c]])].map(([key, label]) => {
+    const b = el("button", { type: "button", textContent: label });
+    b.setAttribute("aria-pressed", String(current === key));
+    b.onclick = () => { current = key; renderNotes(); };
+    return b;
+  }));
+}
+function renderNotes() {
+  renderFilters();
+  noteList.replaceChildren(...NOTES.map((n, i) => [n, i]).filter(([n]) => current === "all" || n.category === current).map(([n, i]) => {
+    const cat = el("span", { className: "cat", textContent: CATS[n.category] || n.category });
+    cat.style.setProperty("--c", `var(--${n.category})`);
+    return el("details", { className: "note", id: noteId(i) },
+      el("summary", {}, cat, el("span", { className: "t", textContent: n.title }), el("span", { className: "d", textContent: n.date }),
+        el("span", { className: "s", textContent: n.summary })),
+      el("div", { className: "body" }, n.sections.map(s => [
+        el("h4", { textContent: s.h }), el("p", { textContent: s.p }),
+        s.code ? el("pre", {}, el("code", { textContent: s.code })) : null
+      ]).flat())
+    );
+  }));
+}
+renderNotes();
+</script>
+</body>
+</html>
