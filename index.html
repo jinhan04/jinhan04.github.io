@@ -148,6 +148,13 @@ td.rank{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:480px){.note summary{grid-template-columns:minmax(0,1fr)}.note .cat,.note .s{grid-column:1}.note .d{grid-column:1;grid-row:3}.note .s{grid-row:4}.rows li{grid-template-columns:minmax(0,1fr)}.rows .period{grid-column:1;grid-row:auto}}
 pre{background:var(--soft);border-radius:10px;padding:14px 16px;overflow-x:auto;max-width:100%;white-space:pre;-webkit-overflow-scrolling:touch;font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.7;margin:8px 0}
 
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px}
+.pager .nums{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-width:0}
+.pager button{font:inherit;font-size:14px;min-width:38px;height:38px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.pager button:hover:not(:disabled){color:var(--ink);background:var(--soft)}
+.pager button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.pager button:disabled{opacity:.35;cursor:default}
+
 footer{padding:112px 0 48px;color:var(--faint);font-size:12.5px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
@@ -466,7 +473,7 @@ document.getElementById("count").textContent = NOTES.length;
 document.getElementById("cells").append(...NOTES.map((n, i) => {
   const a = el("a", { href: "#" + noteId(i), title: n.title });
   a.style.background = `var(--${n.category})`;
-  a.addEventListener("click", () => { current = "all"; renderNotes(); const d = document.getElementById(noteId(i)); if (d) d.open = true; });
+  a.addEventListener("click", () => { current = "all"; page = Math.floor(i / PER_PAGE); renderNotes(); const d = document.getElementById(noteId(i)); if (d) d.open = true; });
   return a;
 }));
 const counts = {}; NOTES.forEach(n => counts[n.category] = (counts[n.category] || 0) + 1);
@@ -520,20 +527,28 @@ if (CTFS.length) addSection("ctf", "대회 기록", "대회", el("div", { classN
 
 const filters = el("div", { className: "filters", role: "group", ariaLabel: "분야로 거르기" });
 const noteList = el("div");
-addSection("notes", "공부 기록", "기록", filters, noteList);
+const pager = el("nav", { className: "pager", ariaLabel: "공부 기록 페이지" });
+addSection("notes", "공부 기록", "기록", filters, noteList, pager);
 
+// 한 페이지에 보여줄 공부 기록 개수
+const PER_PAGE = 5;
 let current = "all";
+let page = 0;
 function renderFilters() {
   filters.replaceChildren(...[["all", "전체"], ...Object.keys(CATS).filter(c => counts[c]).map(c => [c, CATS[c]])].map(([key, label]) => {
     const b = el("button", { type: "button", textContent: label });
     b.setAttribute("aria-pressed", String(current === key));
-    b.onclick = () => { current = key; renderNotes(); };
+    b.onclick = () => { current = key; page = 0; renderNotes(); };
     return b;
   }));
 }
 function renderNotes() {
   renderFilters();
-  noteList.replaceChildren(...NOTES.map((n, i) => [n, i]).filter(([n]) => current === "all" || n.category === current).map(([n, i]) => {
+  const shown = NOTES.map((n, i) => [n, i]).filter(([n]) => current === "all" || n.category === current);
+  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+  page = Math.min(Math.max(page, 0), pages - 1);
+  renderPager(pages);
+  noteList.replaceChildren(...shown.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map(([n, i]) => {
     const cat = el("span", { className: "cat", textContent: CATS[n.category] || n.category });
     cat.style.setProperty("--c", `var(--${n.category})`);
     return el("details", { className: "note", id: noteId(i) },
@@ -545,6 +560,27 @@ function renderNotes() {
       ]).flat())
     );
   }));
+}
+function goPage(p) {
+  page = p; renderNotes();
+  document.getElementById("notes").scrollIntoView({ block: "start" });
+}
+function renderPager(pages) {
+  if (pages <= 1) { pager.replaceChildren(); return; }
+  const btn = (label, p, opts = {}) => {
+    const b = el("button", { type: "button", textContent: label, disabled: !!opts.disabled });
+    if (opts.aria) b.setAttribute("aria-label", opts.aria);
+    if (opts.cur) b.setAttribute("aria-current", "page");
+    b.onclick = () => goPage(p);
+    return b;
+  };
+  const nums = [];
+  for (let p = 0; p < pages; p++) nums.push(btn(String(p + 1), p, { cur: p === page, aria: `${p + 1}페이지` }));
+  pager.replaceChildren(
+    btn("‹", page - 1, { disabled: page === 0, aria: "이전 페이지" }),
+    el("div", { className: "nums" }, nums),
+    btn("›", page + 1, { disabled: page === pages - 1, aria: "다음 페이지" })
+  );
 }
 renderNotes();
 </script>
