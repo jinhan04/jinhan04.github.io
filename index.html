@@ -406,6 +406,34 @@ const CTFS = [];
 
 // 공부 기록: category 는 web, pwn, rev, forensics, crypto, network 중 하나
 const NOTES = [
+  // ===== 2026.12.09 Dreamhack 워게임 =====
+  { category: "web", date: "2026.12", title: "WebDAV PUT 하나로 관리자 계정 파일을 덮어썼다",
+    summary: "Dreamhack PHP 로그인 문제, 위험한 HTTP 메서드 설정(Unsafe HTTP Method Config)",
+    sections: [
+      { h: "구조", p: "login.php는 아이디에 맞는 /user/아이디.json 파일을 열어, 그 안의 id와 password(sha256 해시)를 입력값과 비교합니다. guest.json의 해시는 'guest'의 해시라 guest로는 로그인되지만 admin의 비밀번호는 알 수 없습니다. admin으로 로그인해야 flag.php가 플래그를 보여 줍니다." },
+      { h: "취약점", p: "Apache 설정(000-default.conf)에서 계정 파일이 있는 /user/ 폴더에 DAV On이 켜져 있었고, 로그인 없이 누구나 접근할 수 있었습니다. WebDAV는 웹서버를 '인터넷 폴더'처럼 쓰게 해 주는 기능이라 PUT(파일 올리기·덮어쓰기), DELETE, MOVE 같은 요청을 받습니다. .htaccess는 DELETE만 막고 PUT은 막지 않았고, Dockerfile에서 폴더와 파일 권한도 777/666으로 열려 있었습니다. 셋 중 하나만 없었어도 막혔을 문제입니다." },
+      { h: "풀이 과정", p: "1) 내가 정한 새 비밀번호의 sha256 해시를 만듭니다. 2) 원래 admin.json과 같은 모양({id, password})으로 내용을 만듭니다. id가 빠지면 login.php의 두 번째 검사에서 막힙니다. 3) PUT으로 /user/admin.json을 덮어씁니다. 4) requests.Session으로 admin과 새 비밀번호로 로그인하고, 같은 세션(쿠키)으로 flag.php를 엽니다.",
+        code: "newpw = hashlib.sha256(\"새비번\".encode()).hexdigest()\nbody = json.dumps({\"id\": \"admin\", \"password\": newpw})\nrequests.put(TARGET + \"/user/admin.json\", body)        # 덮어쓰기\ns = requests.Session()                                  # 쿠키를 기억하는 지갑\ns.post(TARGET + \"/login.php\", data={...})               # admin / 새비번\nprint(s.get(TARGET + \"/flag.php\").text)                 # DH{...}" },
+      { h: "막혔던 곳", p: "딕셔너리를 그대로 put에 넘기면 폼 형식으로 보내져서 json이 깨집니다. json.dumps로 JSON 글자로 바꿔서 보내야 했습니다. 또 requests.post는 매번 새 창처럼 쿠키를 버리기 때문에 로그인이 유지되지 않았고, requests.Session() 객체 하나를 변수에 담아 계속 써야 했습니다. 내 Codespaces에 있는 admin.json을 직접 고치는 건 진짜 서버에 반영되지 않는다는 것도 알게 됐습니다." },
+      { h: "막는 법", p: "계정 정보 파일은 웹에서 접근할 수 없는 폴더에 둡니다. WebDAV는 꼭 필요한 곳에만 켜고 인증을 붙이며, PUT·MOVE 같은 쓰기 메서드는 허용 목록 방식으로 막습니다(LimitExcept). 파일 권한은 최소로 줍니다." }
+    ]},
+  { category: "crypto", date: "2026.12", title: "모든 바이트를 128만큼 민 그림 파일 되돌리기",
+    summary: "Dreamhack 입문 crypto 문제, 바이트 단위 시저 암호 복호화",
+    sections: [
+      { h: "암호화 방식", p: "문제 코드는 flag.png의 바이트를 하나씩 읽어 숫자에 128을 더하고 256으로 나눈 나머지를 구한 뒤(256짜리 시계에서 반 바퀴 돌리기), 두 글자 16진수로 바꿔 한 줄로 붙여 encfile에 '글자'로 저장합니다. 바이트 버전 시저 암호입니다." },
+      { h: "풀이 아이디어", p: "1) encfile을 'r'(글자 모드)로 읽습니다. 2) 두 글자씩 잘라 숫자로 바꿉니다. 3) 128을 빼거나 더합니다. 128은 256의 절반이라 +128과 -128의 결과가 같습니다. 4) 다시 바이트로 바꿔 'wb'로 .png에 저장하면 플래그가 그려진 그림이 나옵니다. 결과가 89504E47(‰PNG)로 시작하고 IEND로 끝나면 제대로 된 PNG입니다.",
+        code: "data = bytes.fromhex(open('encfile').read().strip())   # 16진수 글자 → 바이트\ndec = bytes((b + 128) % 256 for b in data)             # 반 바퀴 되돌리기\nopen('flag.png', 'wb').write(dec)                      # 그림 안에 DH{...}" },
+      { h: "막혔던 곳", p: "처음엔 encfile을 'rb'로 읽어서 글자 '0', '9'의 아스키 코드(30, 39)가 나왔습니다. 16진수 '글자'와 진짜 '바이트'는 다르다는 걸 배웠습니다. 반복문에서 i를 2씩 늘리며 리스트 칸 번호로 같이 쓰는 바람에 칸이 비었고, append로 해결했습니다. 마지막엔 decode(바이트→글자)와 fromhex(16진수 글자→바이트)의 방향을 헷갈렸습니다." },
+      { h: "배운 개념", p: "+128 mod 256은 맨 앞 비트 하나를 뒤집는 것과 같아서 b ^ 0x80(XOR)으로도 풀립니다. 키가 하나뿐이고 모든 바이트에 똑같이 적용되는 암호는 파일 형식의 고정된 시작값(매직 바이트)만 알아도 바로 깨집니다. 실제로는 검증된 암호(AES 등)를 써야 합니다." }
+    ]},
+  { category: "web", date: "2026.12", title: "쿠키에 적힌 이름을 그대로 믿으면 누구나 admin",
+    summary: "Dreamhack cookie, 서버가 검증하지 않는 쿠키 값 변조",
+    sections: [
+      { h: "취약점", p: "로그인에 성공하면 서버가 username=아이디 쿠키를 그대로 저장해 줍니다. 메인 페이지는 비밀번호도 세션도 보지 않고, 쿠키의 username이 admin이면 플래그를 보여 줍니다. 쿠키는 내 브라우저에 저장되므로 사용자가 마음대로 고칠 수 있습니다." },
+      { h: "풀이 과정", p: "1) guest / guest로 로그인해 username=guest 쿠키를 받습니다. 2) F12 → Application → Cookies에서 username의 Value를 admin으로 바꿉니다(또는 Console에서 document.cookie 수정). 3) 새로고침하면 플래그가 보입니다. 쿠키는 주소(포트)마다 따로 저장되니 문제 서버 주소에서 확인해야 합니다." },
+      { h: "배운 개념", p: "제대로 만든 사이트는 쿠키에 사용자 정보 대신 길고 랜덤한 세션 ID(번호표, 예: PHPSESSID)만 넣고, '누구인지'는 서버 장부(세션)에 둡니다. 번호표를 지어내도 장부에 없으면 소용없고, 남의 번호표는 추측할 수 없습니다. 그래서 공격자는 XSS로 번호표를 훔치려 합니다." },
+      { h: "막는 법", p: "권한 판단은 서버 쪽 세션으로 합니다. 쿠키에 값을 꼭 담아야 하면 서명(Flask의 session, JWT 등)을 붙여 변조를 감지합니다. 쿠키에는 HttpOnly, Secure, SameSite를 붙입니다." }
+    ]},
   // ===== 2026.12.08 Dreamhack 웹 워게임 =====
   { category: "web", date: "2026.12", title: "script 태그를 막아도 SVG 이벤트 속성으로 쿠키가 샌다",
     summary: "Dreamhack #1937, SVG 업로드 + 관리자 봇, 태그 이름만 보는 필터 우회(XSS)",
