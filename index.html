@@ -33,7 +33,7 @@
 :root{
   --bg:#F7F6F2; --surface:#FFFFFF; --ink:#141517; --muted:#4D5158; --faint:#64686F; --line:#E4E1D9; --line2:#CFCBC1;
   --accent:#1B6E4C; --gold:#856000;
-  --web:#2B52B3; --pwn:#B12F47; --rev:#6C43B0; --forensics:#0D6F64; --crypto:#856000; --network:#0A6681;
+  --web:#2B52B3; --pwn:#B12F47; --rev:#6C43B0; --forensics:#0D6F64; --crypto:#856000; --network:#0A6681; --system:#4F5B66;
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
@@ -43,14 +43,14 @@
   :root:not([data-theme="light"]){
     --bg:#0E0F11; --surface:#15171A; --ink:#ECEDEF; --muted:#A7ABB2; --faint:#8E929A; --line:#24272C; --line2:#363A41;
     --accent:#6CCF9E; --gold:#E2B85A;
-    --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8;
+    --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8; --system:#B4BEC8;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0E0F11; --surface:#15171A; --ink:#ECEDEF; --muted:#A7ABB2; --faint:#8E929A; --line:#24272C; --line2:#363A41;
   --accent:#6CCF9E; --gold:#E2B85A;
-  --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8;
+  --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8; --system:#B4BEC8;
   color-scheme:dark;
 }
 
@@ -367,7 +367,8 @@ const BACKGROUND = [
   ]},
   { group: "학습", items: [
     { name: "Dreamhack", detail: "웹 해킹, 포너블, 리버싱 워게임", period: "" },
-    { name: "PortSwigger Web Security Academy", detail: "웹 취약점 원리 학습", period: "" }
+    { name: "PortSwigger Web Security Academy", detail: "웹 취약점 원리 학습", period: "" },
+    { name: "대학 보안 전공 수업", detail: "대칭키암호, 공개키암호, 현대암호학및응용, 금융보안개론, 실용보안실습, 디지털포렌식개론, 컴퓨터네트워크", period: "2023 ~ 2025" }
   ]},
   { group: "자격증", items: [
     { name: "정보보안기사", detail: "필기 준비 중", period: "" }
@@ -375,7 +376,7 @@ const BACKGROUND = [
 ];
 
 const SKILLS = {
-  "분야": ["Web", "Reversing", "Pwnable", "Forensics", "Cryptography", "Network Security"],
+  "분야": ["Web", "Reversing", "Pwnable", "Forensics", "Cryptography", "Network Security", "System Security"],
   "도구": ["Ghidra", "IDA Pro", "pwntools", "Burp Suite", "Wireshark", "CyberChef", "Python"]
 };
 
@@ -425,7 +426,7 @@ const PROJECTS = [
 // 예) { year: 2026, name: "OOO CTF 2026", team: "Solo", rank: "12위", total: "300팀" }
 const CTFS = [];
 
-// 공부 기록: category 는 web, pwn, rev, forensics, crypto, network 중 하나
+// 공부 기록: category 는 web, pwn, rev, forensics, crypto, network, system 중 하나
 const NOTES = [
   // ===== 2026.12.09 Dreamhack 워게임 =====
   { category: "web", date: "2026.12", title: "WebDAV PUT 하나로 관리자 계정 파일을 덮어썼다",
@@ -635,6 +636,43 @@ const NOTES = [
     sections: [
       { h: "정리", p: "CRL은 폐기된 인증서 번호 목록을 주기적으로 배포하는 방식이라 시차가 있고 목록이 무겁습니다. OCSP는 인증서 하나의 상태를 실시간으로 물어보는 방식이라 최신이지만 매번 서버에 물어봐야 합니다." }
     ]},
+  // ===== 학교 수업 정리에서 옮김 =====
+  { category: "crypto", date: "2024.11", title: "AES S-box를 표 없이 직접 계산해 만들기",
+    summary: "보안 S/W 코드 수업: GF(2⁸) 연산부터 S-box, MixColumns까지 C로 구현",
+    sections: [
+      { h: "S-box는 외운 표가 아니다", p: "AES S-box는 256칸짜리 표로 보통 복사해서 쓰지만, 사실 두 단계 계산으로 만들어집니다. 1) 바이트를 GF(2⁸)라는 유한체의 원소로 보고 곱셈 역원을 구합니다(0은 0으로). 2) 그 결과에 정해진 비트 섞기(아핀 변환)를 하고 0x63을 XOR합니다. 이걸 0~255에 모두 돌리면 표준 표와 똑같은 S-box가 나옵니다." },
+      { h: "GF(2⁸) 곱셈의 핵심 xtime", p: "덧셈은 XOR이고, 곱셈은 '2를 곱하기(xtime)'를 반복해서 만듭니다. 왼쪽으로 한 칸 밀었을 때 8비트를 넘치면 기약다항식 x⁸+x⁴+x³+x+1에 해당하는 0x1B를 XOR해 다시 8비트 안으로 넣습니다.",
+        code: "byte xtime(byte a) {\n    return (a << 1) ^ ((a & 0x80) ? 0x1B : 0x00);\n}\n// 역원: a^254 = a^-1 (0이 아닌 원소는 a^255 = 1)" },
+      { h: "같이 만든 것", p: "같은 연산으로 MixColumns(열마다 고정 행렬 곱하기)와 GF(2), GF(2⁸) 위의 역행렬 계산도 구현했습니다. 역 S-box도 역 아핀 변환으로 직접 만들어 표준 값과 비교했습니다." },
+      { h: "배운 점", p: "S-box가 '역원'이라는 수학적 구조 위에 있어서 선형 공격과 차분 공격에 강하다는 걸 코드로 이해했습니다. 표를 복사해 쓸 때보다 구현 실수를 찾기도 쉬워졌습니다." }
+    ]},
+  { category: "crypto", date: "2024.06", title: "2중 DES가 112비트 강도가 아닌 이유",
+    summary: "중간 만남(Meet-in-the-middle) 공격과 3DES가 세 번인 까닭",
+    sections: [
+      { h: "배경", p: "대칭키암호 수업에서 DES 파트를 맡아 발표했습니다. DES는 키가 56비트라 1990년대 후반 전용 장비로 며칠 만에 전수 조사가 가능해졌습니다. 그럼 키 두 개로 두 번 암호화하면 56+56=112비트가 될까요?" },
+      { h: "중간 만남 공격", p: "1) 알려진 평문 P를 가능한 모든 키 K1로 암호화해 중간값 표를 만듭니다(2⁵⁶개). 2) 암호문 C를 가능한 모든 키 K2로 복호화하면서 표에 같은 중간값이 있는지 찾습니다. 3) 맞는 쌍을 다른 평문·암호문 쌍으로 한 번 더 확인합니다. 시간은 약 2⁵⁷, 메모리는 2⁵⁶이면 되니 강도가 112비트가 아니라 거의 57비트 수준입니다.",
+        code: "E_K2(E_K1(P)) = C\n→ E_K1(P) = D_K2(C)   양쪽에서 계산해 가운데서 만난다" },
+      { h: "그래서 3DES", p: "세 번 암호화(E-D-E)하면 가운데서 만나도 한쪽이 두 단계를 감당해야 해서 실효 강도가 약 112비트가 됩니다. 키를 모두 같게 넣으면 일반 DES와 같아져서 옛 장비와 호환되는 것도 E-D-E 구조의 장점입니다. 지금은 블록이 64비트로 작아 AES로 바꾸는 추세입니다." }
+    ]},
+  { category: "crypto", date: "2024.10", title: "OpenSSL로 하이브리드 암호 풀어 보기",
+    summary: "금융보안개론 과제: RSA로 키를 풀고, 그 키로 AES 본문을 푼다",
+    sections: [
+      { h: "왜 두 가지를 섞을까", p: "RSA 같은 공개키 암호는 느리고 한 번에 넣을 수 있는 크기도 작습니다. 그래서 실제로는 본문은 빠른 AES로 암호화하고, 그 AES 키만 받는 사람의 공개키로 암호화해서 같이 보냅니다. HTTPS도 같은 생각입니다." },
+      { h: "푼 순서", p: "1) 개인키로 암호화된 키 파일(ekey.txt)을 풀어 AES 키를 꺼냅니다. 2) 꺼낸 키로 본문(etest.txt)을 AES-128-CBC로 복호화합니다. 옵션(-a는 Base64, -pbkdf2는 비밀번호에서 키를 만드는 방식)이 암호화할 때와 같아야 풀립니다.",
+        code: "openssl rsautl -decrypt -inkey prkey.pem -in ekey.txt -out key.txt\nopenssl enc -d -aes-128-cbc -a -pbkdf2 -in etest.txt -kfile key.txt" },
+      { h: "전자서명 검증", p: "주어진 서명이 패딩 오류로 검증되지 않아, 직접 RSA 키를 만들고 서명한 뒤 검증하는 것으로 바꿔 확인했습니다. 서명은 개인키로 만들고 공개키로 확인합니다. 과제는 MD5를 썼지만 MD5는 충돌이 알려져 있어 실제로는 SHA-256 이상을 씁니다.",
+        code: "openssl dgst -sha256 -sign prkey.pem -out sig file\nopenssl dgst -sha256 -verify pubkey.pem -signature sig file   # Verified OK" }
+    ]},
+  { category: "system", date: "2024.12", title: "리눅스 서버 취약점을 셸 스크립트로 자동 점검하기",
+    summary: "실용보안실습: 계정과 파일 권한 항목을 양호/취약으로 판정",
+    sections: [
+      { h: "무엇을 했나", p: "주요정보통신기반시설 점검 항목처럼, 서버 설정을 하나씩 확인해 양호/취약을 출력하는 bash 스크립트를 만들었습니다. 사람이 매번 손으로 보는 대신 스크립트로 같은 기준을 반복 적용하는 게 목적입니다." },
+      { h: "점검 항목", p: "항목마다 '무엇이면 양호인지'를 먼저 정하고 코드로 옮겼습니다.",
+        code: "root 외 UID 0 계정   /etc/passwd 3번째 칸이 0인 줄이 root 하나뿐이면 양호\n불필요한 계정        lp, uucp, nuucp 가 없으면 양호\n로그인 셸 제한       시스템 계정은 /bin/false 또는 /sbin/nologin\n/etc/passwd 권한    644 또는 444 이면 양호" },
+      { h: "핵심 코드", p: "awk로 필요한 칸만 뽑고, 결과가 비었는지(-z)와 줄 수로 판정합니다.",
+        code: "awk -F: '$3 == 0 {print $1}' /etc/passwd     # UID 0 계정\nfind /etc/passwd -perm 644 -o -perm 444       # 권한 확인" },
+      { h: "왜 중요할까", p: "UID가 0이면 이름이 무엇이든 root와 같은 권한입니다. 공격자가 몰래 만든 백도어 계정이 바로 이런 모습이라, 보안관제와 점검에서 가장 먼저 보는 항목 중 하나입니다." }
+    ]},
   // ===== 노션 정리 노트에서 옮김 =====
   { category: "network", date: "2026.09", title: "가짜 와이파이(Evil Twin)는 이름표만 보고 붙는 습관을 노린다",
     summary: "같은 이름의 AP와 캡티브 포털로 로그인 정보를 낚는 원리",
@@ -692,9 +730,9 @@ const NOTES = [
 /* =========================================================
    ⛔ 아래는 화면을 그리는 코드라 고칠 필요가 없습니다
    ========================================================= */
-const CATS = { web:"Web", pwn:"Pwnable", rev:"Reversing", forensics:"Forensics", crypto:"Crypto", network:"Network" };
+const CATS = { web:"Web", pwn:"Pwnable", rev:"Reversing", forensics:"Forensics", crypto:"Crypto", network:"Network", system:"System" };
 // '기술' 칸의 분야 이름과 공부 기록 분야를 이어 줍니다 (누르면 해당 기록으로 이동)
-const SKILL_CAT = { "Web":"web", "Reversing":"rev", "Pwnable":"pwn", "Forensics":"forensics", "Cryptography":"crypto", "Network Security":"network" };
+const SKILL_CAT = { "Web":"web", "Reversing":"rev", "Pwnable":"pwn", "Forensics":"forensics", "Cryptography":"crypto", "Network Security":"network", "System Security":"system" };
 const ICON = {
   github:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
