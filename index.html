@@ -131,6 +131,7 @@ h1{font-size:clamp(44px,5.2vw,64px);font-weight:700;letter-spacing:-0.045em;line
 .award h3{font-size:21px;font-weight:700;letter-spacing:-0.025em;line-height:1.45;margin:0 0 10px}
 .award .meta{margin:0;font-size:14.5px;color:var(--muted)}
 .award .meta.mono{font-size:13px;margin-bottom:4px}
+.award+.award{margin-top:16px}
 
 /* 프로젝트 */
 .projects{display:grid;gap:16px}
@@ -345,6 +346,15 @@ const AWARDS = [
     date: "2024.06",
     authors: "김남일, 임진한, 전용진, 백승준, 김종성 (국민대학교)",
     url: "https://www.manuscriptlink.com/society/kiisc/conference/ciscs2024/bestPaper"
+  },
+  {
+    prize: "협의회장상",
+    title: "양자키분배(QKD) 프로젝트",
+    venue: "2024 CO-SHOW 차세대통신(NCCOSS) 경진대회",
+    date: "2024.11",
+    authors: "팀 양자택일",
+    url: "https://nccoss.kookmin.ac.kr/NCCOSS/community/pr.do?mode=view&articleNo=5922881",
+    linkLabel: "대회 현장 사진 보기"
   }
 ];
 
@@ -704,7 +714,7 @@ if (AWARDS.length) addSection("awards", "수상", "수상", "", AWARDS.map(a => 
   el("p", { className: "meta mono", textContent: a.date }),
   el("p", { className: "meta", textContent: a.venue }),
   el("p", { className: "meta", textContent: a.authors }),
-  a.url ? el("div", { className: "plinks" }, el("a", { href: a.url, target: "_blank", rel: "noopener" }, "수상 목록 보기", svg("arrow"))) : null
+  a.url ? el("div", { className: "plinks" }, el("a", { href: a.url, target: "_blank", rel: "noopener" }, a.linkLabel || "수상 목록 보기", svg("arrow"))) : null
 )));
 
 if (PROJECTS.length) addSection("projects", "개발 프로젝트", "프로젝트", "기획부터 배포까지 직접", el("div", { className: "projects" }, PROJECTS.map(p => el("article", { className: "proj rv" },
