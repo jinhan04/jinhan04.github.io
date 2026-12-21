@@ -33,7 +33,7 @@
 :root{
   --bg:#F7F6F2; --surface:#FFFFFF; --ink:#141517; --muted:#4D5158; --faint:#64686F; --line:#E4E1D9; --line2:#CFCBC1;
   --accent:#1B6E4C; --gold:#856000;
-  --web:#2B52B3; --pwn:#B12F47; --rev:#6C43B0; --forensics:#0D6F64; --crypto:#856000; --network:#0A6681; --system:#4F5B66;
+  --web:#2B52B3; --pwn:#B12F47; --rev:#6C43B0; --forensics:#0D6F64; --crypto:#856000; --network:#0A6681; --system:#4F5B66; --ai:#2E6B3C;
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
@@ -43,14 +43,14 @@
   :root:not([data-theme="light"]){
     --bg:#0E0F11; --surface:#15171A; --ink:#ECEDEF; --muted:#A7ABB2; --faint:#8E929A; --line:#24272C; --line2:#363A41;
     --accent:#6CCF9E; --gold:#E2B85A;
-    --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8; --system:#B4BEC8;
+    --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8; --system:#B4BEC8; --ai:#7FD08E;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0E0F11; --surface:#15171A; --ink:#ECEDEF; --muted:#A7ABB2; --faint:#8E929A; --line:#24272C; --line2:#363A41;
   --accent:#6CCF9E; --gold:#E2B85A;
-  --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8; --system:#B4BEC8;
+  --web:#93ABF2; --pwn:#F28FA1; --rev:#BCA0F2; --forensics:#5FD3C4; --crypto:#E2B85A; --network:#6FC9E8; --system:#B4BEC8; --ai:#7FD08E;
   color-scheme:dark;
 }
 
@@ -406,7 +406,7 @@ const BACKGROUND = [
 ];
 
 const SKILLS = {
-  "분야": ["Web", "Reversing", "Pwnable", "Forensics", "Cryptography", "Network Security", "System Security"],
+  "분야": ["Web", "Reversing", "Pwnable", "Forensics", "Cryptography", "Network Security", "System Security", "AI·LLM"],
   "도구": ["Ghidra", "IDA Pro", "pwntools", "Burp Suite", "Wireshark", "CyberChef", "Python"]
 };
 
@@ -464,8 +464,19 @@ const PROJECTS = [
 // 예) { year: 2026, name: "OOO CTF 2026", team: "Solo", rank: "12위", total: "300팀" }
 const CTFS = [];
 
-// 공부 기록: category 는 web, pwn, rev, forensics, crypto, network, system 중 하나
+// 공부 기록: category 는 web, pwn, rev, forensics, crypto, network, system, ai 중 하나
 const NOTES = [
+  // ===== 2026.12 LLM 개념 공부 =====
+  { category: "ai", date: "2026.12", title: "통계 모델에서 Transformer, RAG·MCP까지 LLM 개념 28개 정리",
+    summary: "확률로 다음 단어를 맞히던 통계 모델에서 Transformer 기반 LLM이 나오기까지의 흐름과, 프롬프트 기법·RAG·MCP로 잘 쓰는 법을 용어별로 한 줄씩 정리",
+    sections: [
+      { h: "1. 언어 모델의 발전", p: "1) SLM(통계적 언어 모델): 단어가 같이 나온 횟수(확률)로 다음 단어를 예측합니다. 처음 보는 조합엔 약합니다. 요즘은 작은 언어 모델(Small LM) 뜻으로도 씁니다. 2) 신경망 언어 모델: 확률표 대신 신경망이 단어 관계를 학습해서 예측합니다. 3) Word2Vec: 단어를 숫자 벡터로 바꿉니다. 뜻이 비슷한 단어는 가까운 벡터가 됩니다(왕 − 남자 + 여자 ≈ 여왕). 4) RNN: 문장을 앞에서부터 한 단어씩 순서대로 읽으며 기억을 넘겨주는 모델입니다. 5) 기울기 소실 문제: 문장이 길면 학습 신호가 앞쪽까지 전달되며 0에 가까워져, 앞 내용을 잊어버립니다. 6) LSTM: RNN에 기억할 것과 잊을 것을 고르는 문(게이트)을 달아 긴 문장도 기억하게 개선했습니다. 7) LLM: 아주 많은 데이터와 파라미터로 학습한 거대 언어 모델입니다(GPT, Claude 등)." },
+      { h: "2. Transformer", p: "1) Transformer: 순서대로 읽지 않고 문장 전체를 한 번에 보는 구조로, 현대 LLM의 기반입니다. 2) Self-Attention: 각 단어가 문장 속 다른 단어들 중 누구와 관련 깊은지 점수를 매겨 참고합니다(\"그것\"이 무엇을 가리키는지 찾기). 3) 병렬 연산: 단어를 한꺼번에 처리하니 GPU로 동시에 계산할 수 있어 RNN보다 학습이 훨씬 빠릅니다. 4) 인코더: 입력 문장을 읽고 의미를 이해하는 부분입니다. 5) 디코더: 이해한 내용을 바탕으로 글을 한 단어씩 만들어내는 부분입니다." },
+      { h: "3. 학습 방식과 모델 속", p: "1) Pre-training & Fine-tuning: 대량 텍스트로 일반 언어 능력을 먼저 학습(사전학습)하고, 특정 작업 데이터로 조금 더 맞춤 학습(미세조정)합니다. 2) PLM(사전학습 언어 모델): 사전학습을 마친 모델로, 가져다 미세조정해서 씁니다. 3) BERT: 인코더만 쓴 PLM으로, 문장 양쪽 문맥을 보고 이해하는 데 강합니다(분류, 검색). GPT는 디코더라 생성에 강합니다. 4) 파라미터: 모델이 학습으로 정하는 숫자 전체(가중치 + 편향)이고, 개수가 곧 모델 크기입니다. 5) 가중치: 입력값마다 곱하는 중요도 숫자입니다. 6) 편향: 결과에 더해 주는 기본값 숫자로, 출발점을 조정합니다." },
+      { h: "4. 잘 쓰는 법 (프롬프트·출력)", p: "1) 프롬프트: 모델에 주는 입력 지시문입니다. 2) Chain of Thought: 단계별로 풀이를 쓰게 해 복잡한 문제의 정확도를 높입니다. 대신 느리고 비쌉니다. 3) 후처리 전략: 모델 출력을 그대로 쓰지 않고 검사·정리·선택하는 단계입니다. 4) 온도(Temperature): 답의 무작위성을 조절합니다. 낮으면 일정하고 정확, 높으면 다양하고 창의적입니다. 5) Self-consistency: 같은 질문을 여러 번 풀게 하고 가장 많이 나온 답을 고릅니다(다수결). 6) MedPrompt: 비슷한 예시 고르기 + CoT + 보기 순서 섞어 여러 번 풀고 다수결을 합친 프롬프트 기법으로, 일반 모델로 의료 시험 성능을 크게 올렸습니다. 7) Structured output: JSON처럼 정해진 형식으로 답하게 강제해 프로그램이 바로 읽기 쉽게 합니다. 8) 추론 언어 모델: 답하기 전에 스스로 긴 생각 과정을 거치도록 학습된 모델입니다(CoT를 내장)." },
+      { h: "5. 외부와 연결하기", p: "1) RAG(검색 증강 생성): 질문과 관련된 문서를 먼저 검색해 프롬프트에 붙여 줍니다. 최신·내부 정보로 답하고 지어내는 일이 줄어듭니다. 2) MCP(Model Context Protocol): AI가 외부 도구·데이터(파일, DB, 메일 등)에 연결하는 표준 규격으로, AI용 USB 포트입니다. 3) mcp-use: 아무 LLM이나 MCP 서버에 쉽게 붙여 쓰게 해 주는 오픈소스 파이썬 라이브러리입니다." },
+      { h: "보안 포인트", p: "1) RAG는 검색된 문서 안에 숨긴 명령이 모델에게 그대로 들어가는 간접 프롬프트 인젝션이 대표 공격 지점입니다. 2) MCP는 모델이 연결된 도구를 직접 쓸 수 있어, 그 도구를 악용하게 만드는 공격이 대표 지점입니다." },
+    ] },
   // ===== 2026.12.19 Dreamhack 워게임 =====
   { category: "web", date: "2026.12", title: "switch의 느슨한 비교로 admin이 되고, 결과가 안 보이는 명령은 PHP 파일을 심어 확인했다", chall: "Switching Command", cid: 1081,
     summary: "JSON의 true로 switch의 == 비교를 통과해 admin 세션을 얻고, 결과가 화면에 안 나오는 명령 실행 대신 curl로 PHP 파일을 웹 폴더에 저장해 /flag 실행 결과를 봄",
@@ -864,9 +875,9 @@ const NOTES = [
 /* =========================================================
    ⛔ 아래는 화면을 그리는 코드라 고칠 필요가 없습니다
    ========================================================= */
-const CATS = { web:"Web", pwn:"Pwnable", rev:"Reversing", forensics:"Forensics", crypto:"Crypto", network:"Network", system:"System" };
+const CATS = { web:"Web", pwn:"Pwnable", rev:"Reversing", forensics:"Forensics", crypto:"Crypto", network:"Network", system:"System", ai:"AI·LLM" };
 // '기술' 칸의 분야 이름과 공부 기록 분야를 이어 줍니다 (누르면 해당 기록으로 이동)
-const SKILL_CAT = { "Web":"web", "Reversing":"rev", "Pwnable":"pwn", "Forensics":"forensics", "Cryptography":"crypto", "Network Security":"network", "System Security":"system" };
+const SKILL_CAT = { "Web":"web", "Reversing":"rev", "Pwnable":"pwn", "Forensics":"forensics", "Cryptography":"crypto", "Network Security":"network", "System Security":"system", "AI·LLM":"ai" };
 const ICON = {
   github:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
