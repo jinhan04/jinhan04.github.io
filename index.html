@@ -466,6 +466,18 @@ const CTFS = [];
 
 // 공부 기록: category 는 web, pwn, rev, forensics, crypto, network, system, ai 중 하나
 const NOTES = [
+  // ===== 2026.12.23 Dreamhack 워게임 =====
+  { category: "web", date: "2026.12", title: "비밀번호를 정규표현식으로 물어 한 글자씩 알아냈다", chall: "Not only", cid: 1619,
+    summary: "로그인 JSON의 비밀번호 자리에 $regex 객체를 넣고, 성공과 실패 때 이동하는 주소 차이로 두 계정의 비밀번호를 알아내 flag 조각을 이어 붙임",
+    sections: [
+      { h: "구조", p: "Express와 MongoDB로 만든 로그인 사이트입니다. 로그인에 성공하면 /user로, 실패하면 /login으로 보냅니다. /user 화면에는 아이디와 admin auth 값만 나오고 비밀번호는 나오지 않습니다. 계정은 11개이고, flag는 비밀번호 안에 숨어 있습니다." },
+      { h: "취약점", p: "로그인 코드가 받은 uid와 upw를 종류 확인 없이 findOne의 검색 조건에 그대로 넣습니다. 글자 대신 {\"$regex\": \".*\"} 같은 객체를 보내면 MongoDB가 연산자로 실행해서, 비밀번호가 같은지가 아니라 패턴에 맞는지를 묻는 질문으로 바뀝니다." },
+      { h: "풀이 과정", p: "1) 폼은 extended: false라 객체를 보낼 수 없지만 express.json()이 켜져 있어 JSON으로 보냈습니다. 2) admin의 비밀번호 조건에 $regex와 .*를 넣으니 비밀번호 없이 로그인됐습니다. 이 계정의 admin auth는 0이었습니다. 3) 이동하는 주소가 /user면 패턴이 맞고 /login이면 틀린 것이므로, 이것을 예/아니오 신호로 썼습니다. 4) DH로 시작하는 비밀번호는 여섯 계정이나 있어서, admin auth가 1인 testuser와 cream만 골랐습니다. 5) 두 비밀번호를 한 글자씩 알아내 앞 조각과 뒷 조각을 이어 붙이니 DH{...}가 완성됐습니다.",
+        code: "def ask(u, pattern):\n    res = requests.post(TARGET + \"/login\",\n        json={\"uid\": u, \"upw\": {\"$regex\": pattern}},\n        allow_redirects=False, timeout=10)\n    return res.headers.get(\"Location\") == \"/user\"\n\npw = \"\"\nwhile not ask(u, \"^\" + re.escape(pw) + \"$\"):   # 여기서 끝나는지 확인\n    for c in chars:\n        if ask(u, \"^\" + re.escape(pw + c)):\n            pw += c\n            break\n    else:\n        break   # 맞는 글자가 없으면 멈춤" },
+      { h: "막혔던 곳", p: "처음에는 객체를 따옴표로 감싸 보내서 그냥 글자로 처리됐습니다. requests가 다음 페이지로 자동으로 따라가면 Location을 볼 수 없어 allow_redirects=False도 필요했습니다. testuser의 비밀번호가 } 없이 멈췄을 때는 오류인 줄 알았는데, ^...$ 패턴으로 확인하니 거기서 끝나는 값이었습니다. 그래서 flag가 나뉘어 있다는 것을 알았습니다." },
+      { h: "배운 개념", p: "Blind Injection은 값이 화면에 나오지 않아도 예/아니오 차이만으로 내용을 알아내는 방법입니다. 정규표현식에서 ^는 맨 앞, $는 맨 끝, .*는 아무 글자나 여러 개라는 뜻입니다. { 같은 특별한 글자는 re.escape로 감싸야 글자 그대로 찾습니다." },
+      { h: "막는 법", p: "typeof uid와 typeof upw가 'string'이 아니면 바로 거절합니다. 비밀번호는 원문 대신 해시로 저장하고, 아이디로 사용자를 찾은 뒤 코드에서 비교합니다. 그러면 비밀번호를 패턴으로 물어볼 수 없습니다. 로그인 시도 횟수를 제한하면 한 글자씩 알아내는 공격도 느려집니다." }
+    ]},
   // ===== 2026.12.22 Dreamhack 워게임 =====
   { category: "web", date: "2026.12", title: "nginx와 Express가 주소를 다르게 읽는 틈으로 막힌 페이지에 들어갔다", chall: "youth-Case", cid: 1402,
     summary: "주소 끝에 안 보이는 공백 한 바이트를 붙여 nginx의 차단을 지나고, 대문자로 바꾸면 FL이 되는 글자 ﬂ로 flag 검사까지 통과함",
