@@ -135,14 +135,13 @@ h1 .en{font-size:.42em;font-weight:500;letter-spacing:-0.01em;color:var(--muted)
 .award+.award{margin-top:16px}
 
 /* 프로젝트 */
-.projects{display:grid;gap:16px}
-.proj{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:30px;transition:border-color .3s,transform .5s var(--ease),box-shadow .5s var(--ease)}
-.proj:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 14px 40px -24px rgba(0,0,0,.25)}
-.proj-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
-.proj h3{margin:0;font-size:21px;font-weight:700;letter-spacing:-0.025em}
-.proj .when{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
-.proj .one{margin:4px 0 14px;font-size:15.5px;font-weight:600;color:var(--accent)}
-.proj .desc{margin:0 0 18px;color:var(--muted);font-size:15px}
+.proj .when{color:var(--faint);font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums}
+.proj .note-head .t{font-size:19px;font-weight:700}
+.proj .desc{margin:0 0 16px;color:var(--muted);font-size:15px}
+.more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:20px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s}
+.more:hover{color:var(--ink);border-color:var(--line2)}
+.more svg{width:14px;height:14px;transition:transform .5s var(--ease)}
+.more[aria-expanded="true"] svg{transform:rotate(180deg)}
 .stack{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .stack li{font-size:13px;padding:3px 10px;border-radius:6px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .plinks{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
@@ -281,7 +280,7 @@ footer a:hover{color:var(--ink)}
   .bar-nav a::after{left:7px;right:7px}
   .brand .bname{display:none}
   h1{font-size:46px}
-  .overview,.award,.proj{padding:22px;border-radius:16px}
+  .overview,.award{padding:22px;border-radius:16px}
   .stats dd{font-size:28px}
   .stats dt{font-size:12.5px}
   .sec{padding-top:80px}
@@ -1044,15 +1043,47 @@ if (AWARDS.length) addSection("awards", "수상과 발표", "수상·발표", ""
     ...(a.moreLinks || []).map(l => el("a", { href: l.url, target: "_blank", rel: "noopener" }, l.label, svg("arrow")))) : null
 )));
 
-if (PROJECTS.length) addSection("projects", "개발 프로젝트", "프로젝트", "만든 것과 맡은 역할", el("div", { className: "projects" }, PROJECTS.map(p => el("article", { className: "proj rv" },
-  el("div", { className: "proj-top" }, el("h3", { textContent: p.name }), el("span", { className: "when", textContent: p.period || "" })),
-  el("p", { className: "one", textContent: p.oneLine }),
-  el("p", { className: "desc", textContent: p.desc }),
-  el("ul", { className: "stack", ariaLabel: "사용 기술" }, p.stack.map(s => el("li", { textContent: s }))),
-  (p.links && p.links.length)
-    ? el("div", { className: "plinks" }, p.links.map(l => el("a", { href: l.url, target: "_blank", rel: "noopener" }, l.label, svg("arrow"))))
-    : el("div", { className: "plinks" }, el("span", { className: "private", textContent: "비공개 저장소 · 요청 시 코드 공유" }))
-))));
+// 개발 프로젝트: 한 줄 목록으로 보여 주고, 누르면 자세한 설명이 펼쳐집니다
+// PROJ_SHOW 개를 넘으면 나머지는 '더 보기' 버튼 뒤로 들어갑니다 (배열 앞쪽에 둔 것이 먼저 보입니다)
+const PROJ_SHOW = 5;
+function projEl(p, i) {
+  const id = "project-" + (i + 1);
+  const head = el("button", { type: "button", className: "note-head" },
+    el("span", { className: "txt" },
+      el("span", { className: "when", textContent: p.period || "" }),
+      el("span", { className: "t", textContent: p.name }),
+      el("span", { className: "s", textContent: p.oneLine })),
+    el("span", { className: "chev" }, svg("chev")));
+  head.setAttribute("aria-controls", id + "-body");
+  const body = el("div", { className: "note-body", id: id + "-body" }, el("div", { className: "note-inner" }, el("div", { className: "note-pad" },
+    el("p", { className: "desc", textContent: p.desc }),
+    el("ul", { className: "stack", ariaLabel: "사용 기술" }, p.stack.map(s => el("li", { textContent: s }))),
+    el("div", { className: "plinks" }, (p.links && p.links.length)
+      ? p.links.map(l => el("a", { href: l.url, target: "_blank", rel: "noopener" }, l.label, svg("arrow")))
+      : el("span", { className: "private", textContent: "비공개 저장소 · 요청 시 코드 공유" })))));
+  const art = el("article", { className: "note proj", id }, head, body);
+  setOpen(art, i === 0);
+  head.onclick = () => setOpen(art, !art.classList.contains("open"));
+  return art;
+}
+if (PROJECTS.length) {
+  const items = PROJECTS.map(projEl);
+  const extra = items.slice(PROJ_SHOW);
+  const label = el("span");
+  const more = el("button", { type: "button", className: "more" }, label, svg("chev"));
+  const showExtra = on => {
+    extra.forEach(n => n.hidden = !on);
+    label.textContent = on ? "접기" : `프로젝트 ${extra.length}개 더 보기`;
+    more.setAttribute("aria-expanded", String(on));
+  };
+  more.onclick = () => {
+    const on = more.getAttribute("aria-expanded") !== "true";
+    showExtra(on);
+    if (!on) $("projects").scrollIntoView({ block: "start" });
+  };
+  showExtra(false);
+  addSection("projects", "개발 프로젝트", "프로젝트", "제목을 누르면 펼쳐집니다", el("div", { className: "rv" }, items, extra.length ? more : null));
+}
 
 // 공부 기록
 const filters = el("div", { className: "filters", role: "group", ariaLabel: "분야로 거르기" });
