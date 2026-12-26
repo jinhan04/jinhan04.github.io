@@ -163,6 +163,15 @@ h1 .en{font-size:.42em;font-weight:500;letter-spacing:-0.01em;color:var(--muted)
 .search.has .clear{display:block}
 .search-info{margin:0 0 6px;font-size:14px;color:var(--muted);min-height:1px}
 .search-info:empty{display:none}
+.egg:empty{display:none}
+.egg{margin:14px 0 10px;padding:22px;border:1px solid var(--line2);border-radius:14px;background:var(--surface)}
+.egg h3{margin:0 0 6px;font-size:18px;font-weight:700;letter-spacing:-0.02em}
+.egg p{margin:0;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.egg pre{margin:14px 0;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+.egg .in{color:var(--pwn);font-weight:600}
+.egg .off{color:var(--faint)}
+.egg button{min-height:40px;margin-top:16px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:transparent;font-size:14px;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s}
+.egg button:hover{color:var(--accent);border-color:var(--accent)}
 .note-empty{padding:28px 0;color:var(--muted);font-size:15px}
 mark.hl{background:color-mix(in srgb,var(--accent) 24%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
@@ -1096,7 +1105,8 @@ const searchClear = el("button", { type: "button", className: "clear", textConte
 searchClear.setAttribute("aria-label", "검색어 지우기");
 const searchBox = el("div", { className: "search", role: "search" }, svg("search"), searchInput, searchClear);
 const searchInfo = el("p", { className: "search-info", ariaLive: "polite" });
-addSection("notes", "공부 기록", "기록", "제목을 누르면 펼쳐집니다", el("div", { className: "rv" }, searchBox, filters), searchInfo, noteList, pager);
+const egg = el("div", { className: "egg", ariaLive: "polite" });
+addSection("notes", "공부 기록", "기록", "제목을 누르면 펼쳐집니다", el("div", { className: "rv" }, searchBox, filters), searchInfo, egg, noteList, pager);
 
 if (BACKGROUND.length) addSection("background", "경력과 활동", "경력", "", el("div", { className: "groups" }, BACKGROUND.map(g => el("div", { className: "group rv" },
   el("h3", { textContent: g.group }),
@@ -1135,11 +1145,44 @@ let current = "all";
 let page = 0;
 let query = "";
 
+// 이스터 에그: 검색창에 간단한 SQL 인젝션을 넣으면 가짜 쿼리를 보여 줍니다
+// 이 페이지에는 DB가 없어서 실제로 실행되는 것은 없고, 입력값은 항상 글자(textContent)로만 넣습니다
+// 돌려주는 값: "true"(조건이 항상 참) / "break"(쿼리 모양만 바뀜) / ""(평범한 검색어)
+function sqli(text) {
+  const t = String(text).slice(0, 200).toLowerCase()
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, "--")   // 휴대폰 키보드가 바꾼 따옴표와 줄표
+    .replace(/\/\*.*?\*\//g, " ");
+  if (!/['"]|^\s*\d+\s+(or|union)\b/.test(t)) return "";
+  const eq = t.match(/(?:\bor\b|\|\|)\s*(['"]?\w*['"]?)\s*(?:=|\blike\b)\s*(['"]?\w*)/);
+  const bare = v => v.replace(/['"]/g, "");
+  if (eq && bare(eq[1]) === bare(eq[2])) return "true";
+  if (/(?:\bor\b|\|\|)\s*(?:true|[1-9]\d*)\s*(?:--|#|;)/.test(t)) return "true";
+  if (/['"][\s)]*(?:--|#|;\s*(?:drop|delete|update|insert)\b)/.test(t)) return "break";
+  if (/(?:['"]|^\s*\d+)[\s)]*union\s+(?:all\s+)?select\b/.test(t)) return "break";
+  return "";
+}
+function renderEgg() {
+  const kind = sqli(query);
+  if (!kind) { egg.replaceChildren(); return; }
+  const input = query.trim().slice(0, 200);
+  const q = (input.match(/['"‘’“”]/) || [""])[0].replace(/[‘’]/, "'").replace(/[“”]/, '"');
+  const cut = /--|#|—|–/.test(input);
+  const btn = el("button", { type: "button", textContent: "SQL 인젝션 풀이 기록 보기" });
+  btn.onclick = () => { searchInput.value = query = "sql"; page = 0; renderNotes(true); renderEgg(); searchInput.focus({ preventScroll: true }); };
+  egg.replaceChildren(
+    el("h3", { textContent: "SQL 인젝션을 찾으셨네요" }),
+    el("p", { textContent: "검색창이 입력값을 쿼리에 그대로 이어 붙였다면 이렇게 됐을 겁니다." }),
+    el("pre", {}, el("code", {}, "SELECT * FROM notes WHERE " + (q ? "title" : "id") + " = " + q, el("span", { className: "in", textContent: input }), q ? el("span", { className: cut ? "off" : "", textContent: q }) : null)),
+    el("p", { textContent: (kind === "true" ? `조건이 항상 참이 되어 기록 ${NOTES.length}개가 전부 나옵니다. ` : "입력값이 글자로 남지 않고 쿼리 자체를 바꿔 버립니다. ")
+      + "다행히 이 페이지에는 DB가 없어서 실제로 뚫린 것은 없습니다. 진짜 서버라면 입력값을 쿼리와 따로 보내는 Prepared Statement로 막습니다." }),
+    btn);
+}
+
 // 기록마다 검색용 글자를 미리 한 덩어리로 만들어 둡니다
 const norm = t => String(t || "").toLowerCase().replace(/\s+/g, " ");
 const NOTE_TEXT = NOTES.map(n => norm([n.title, n.summary, n.chall, n.cid, CATS[n.category], n.date,
   ...(n.sections || []).flatMap(x => [x.h, x.p, x.code])].join(" ")));
-const terms = () => norm(query).trim().split(" ").filter(Boolean);
+const terms = () => sqli(query) ? [] : norm(query).trim().split(" ").filter(Boolean);
 const matches = i => terms().every(w => NOTE_TEXT[i].includes(w));
 // 제목·요약에서 찾은 단어를 형광펜으로 칠합니다
 function mark(text) {
@@ -1248,8 +1291,8 @@ function renderPager(pages) {
 }
 renderNotes(false);
 let searchTimer;
-searchInput.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { query = searchInput.value; page = 0; renderNotes(false); }, 120); };
-searchClear.onclick = () => { searchInput.value = ""; query = ""; page = 0; renderNotes(false); searchInput.focus(); };
+searchInput.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { query = searchInput.value; page = 0; if (sqli(query)) current = "all"; renderNotes(false); renderEgg(); }, 120); };
+searchClear.onclick = () => { searchInput.value = ""; query = ""; page = 0; renderNotes(false); renderEgg(); searchInput.focus(); };
 searchInput.onkeydown = e => { if (e.key === "Escape") searchClear.onclick(); };
 // 키보드 / 를 누르면 검색창으로 바로 갑니다
 addEventListener("keydown", e => {
@@ -1259,12 +1302,13 @@ addEventListener("keydown", e => {
 
 // 주소 끝에 #기록코드 가 붙어 있으면 그 기록을 찾아서 펼쳐 줍니다
 function openFromHash() {
-  const h = decodeURIComponent(location.hash.slice(1));
+  // 주소 끝에 #% 처럼 깨진 글자가 오면 오류가 나서 화면이 비므로, 그때는 무시합니다
+  let h; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return null; }
   if (!h) return null;
   let i = NOTE_IDS.indexOf(h);
   if (i < 0) { const m = h.match(/^note-(\d+)$/); if (m) i = +m[1]; }
   if (i < 0 || i >= NOTES.length) return null;
-  current = "all"; query = ""; searchInput.value = ""; page = Math.floor(i / PER_PAGE); renderNotes(false);
+  current = "all"; query = ""; searchInput.value = ""; page = Math.floor(i / PER_PAGE); renderNotes(false); renderEgg();
   const art = $(NOTE_IDS[i]);
   setOpen(art, true);
   return art;
