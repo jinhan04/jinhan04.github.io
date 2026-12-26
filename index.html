@@ -364,7 +364,8 @@ const AWARDS = [
     venue: "2024 한국정보보호학회 하계학술대회 (CISC-S'24)",
     date: "2024.06",
     authors: "김남일, 임진한, 전용진, 백승준, 김종성 (국민대학교)",
-    url: "https://www.manuscriptlink.com/society/kiisc/conference/ciscs2024/bestPaper"
+    url: "https://www.manuscriptlink.com/society/kiisc/conference/ciscs2024/bestPaper",
+    moreLinks: [{ label: "연구실 논문 목록 보기", url: "https://dfnc.kookmin.ac.kr/DFNC/papers/cryptanalysis.do" }]
   },
   {
     prize: "협의회장상",
@@ -388,6 +389,9 @@ const AWARDS = [
 ];
 
 const BACKGROUND = [
+  { group: "학력", items: [
+    { name: "국민대학교 정보보안암호수학과", detail: "3학년 1학기까지 이수", period: "2028년 졸업 예정" }
+  ]},
   { group: "군 복무", items: [
     { name: "사이버 보안관제", detail: "보안관제 업무 수행", period: "복무 중" }
   ]},
@@ -1036,7 +1040,8 @@ if (AWARDS.length) addSection("awards", "수상과 발표", "수상·발표", ""
   el("p", { className: "meta mono", textContent: a.date }),
   el("p", { className: "meta", textContent: a.venue }),
   el("p", { className: "meta", textContent: a.authors }),
-  a.url ? el("div", { className: "plinks" }, el("a", { href: a.url, target: "_blank", rel: "noopener" }, a.linkLabel || "수상 목록 보기", svg("arrow"))) : null
+  a.url ? el("div", { className: "plinks" }, el("a", { href: a.url, target: "_blank", rel: "noopener" }, a.linkLabel || "수상 목록 보기", svg("arrow")),
+    ...(a.moreLinks || []).map(l => el("a", { href: l.url, target: "_blank", rel: "noopener" }, l.label, svg("arrow")))) : null
 )));
 
 if (PROJECTS.length) addSection("projects", "개발 프로젝트", "프로젝트", "만든 것과 맡은 역할", el("div", { className: "projects" }, PROJECTS.map(p => el("article", { className: "proj rv" },
